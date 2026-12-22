@@ -101,8 +101,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--pk)}
 
 <div class="card" id="addcard">
   <b>✏️ 내역 추가</b>
-  <div class="row" style="margin:8px 0 4px"><button class="btn g" id="btext" style="flex:1 1 100%">📋 문자 붙여넣어 추가</button></div>
-  <div id="ptext" style="display:none"><textarea id="paste" placeholder="거래내역·알림 문자를 붙여넣으세요&#10;2026/12/21 21:17 스포츠몬스터 출금 585,000원"></textarea><div class="row"><button class="btn" id="parse" style="flex:1 1 100%">읽어서 정리하기</button></div></div>
+  <div class="row" style="margin:8px 0 4px"><button class="btn" id="bphoto" style="flex:1 1 140px">📷 사진으로 추가</button><button class="btn g" id="btext" style="flex:1 1 140px">📋 글로 붙여넣기</button></div>
+  <input type="file" id="pimg" accept="image/*" multiple style="display:none">
+  <div class="hint" id="pst">통장 캡처를 한 번에 6장까지 고를 수 있어요.</div>
+  <div id="ptext" style="display:none"><textarea id="paste" placeholder="거래내역·알림 문자를 붙여넣으세요&#10;2026/12/21 21:17 스포츠몬스터 출금 585,000원"></textarea><div class="hint">PC에서는 이 칸에 캡처 사진을 붙여넣기(Ctrl+V)해도 돼요.</div><div class="row"><button class="btn" id="parse" style="flex:1 1 100%">읽어서 정리하기</button></div></div>
   <div id="prevbox" style="display:none"><div class="hint">👇 확인하고 금액을 고친 뒤 추가하세요. 공통 태그는 선택한 항목 전체에 붙어요.</div><div class="row"><input id="ptag" class="sm" style="flex:2 1 180px" list="tl" placeholder="공통 태그 이름"></div><div id="prev"></div></div>
   <hr style="border:0;border-top:2px dashed var(--line);margin:12px 0">
   <div class="row">
@@ -139,7 +141,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--pk)}
 
 <script>
 // ▼ Apps Script 웹 앱 주소를 따옴표 안에 넣으세요 (https://script.google.com/macros/s/…/exec)
-var API="https://script.google.com/macros/s/AKfycbxzFb-OR8heVZc9R87DxpiGBEoWzH69cCk3YwFGPeWgIVmE0UNFSEWzN8POoZG4dOY7Ow/exec";
+var API="https://script.google.com/macros/s/AKfycbwfxNSPoZZfVgXEfwu-rH8-S8tcOuKKhHlARnYr9zYl7i0Nfe9DtVCIVcSiI_BuZkpFFw/exec";
 var S={ops:{open:0,items:[]},sp:{open:0,items:[]}},cur="ops",ft="";var yr=Math.max(2026,new Date().getFullYear()),ymax=2028,idn=0,fm=0,ed=null,edDel=false,all=false;
 var CK="finance-gs-cache",KK="finance-gs-key",key="",pend=0;
 try{key=localStorage.getItem(KK)||"";var cc=JSON.parse(localStorage.getItem(CK)||"null");if(cc&&cc.ops&&cc.sp)S=cc}catch(e){}
@@ -233,6 +235,19 @@ $("prev").onclick=function(e){
   $("prev").querySelectorAll("input:checked").forEach(function(c){var f=found[+c.dataset.i],av=$("prev").querySelector('input[data-pa="'+c.dataset.i+'"]');addItem({d:f.d,ty:f.ty,c:f.c,a:Math.abs(+av.value)||f.a,tag:rtag(tg,f.d,T().items)})});
   found=[];$("prev").innerHTML="";$("prevbox").style.display="none";$("ptext").style.display="none";$("paste").value="";save();render()};
 function showFound(){$("prevbox").style.display="";$("prev").innerHTML=found.length?found.map(function(f,i){return'<div class="row" style="align-items:center;margin:4px 0"><input type="checkbox" checked data-i="'+i+'" style="width:22px;height:22px;flex:0 0 22px"><span style="font-size:14px;flex:1 1 140px">'+fd(f.d)+" · "+(f.ty==="in"?"수입":"지출")+" · "+esc(f.c)+'</span><input class="sm" data-pa="'+i+'" type="number" inputmode="numeric" value="'+f.a+'" style="flex:0 1 110px"></div>'}).join("")+'<div class="row"><button class="btn" id="go" style="flex:2 1 160px">선택 항목 추가</button><button class="btn g" id="pcancel" style="flex:1 1 80px">취소</button></div>':'<p class="hint">읽을 수 있는 거래가 없어요.</p>'}
+function shrink(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var s=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok({mime:"image/jpeg",data:cv.toDataURL("image/jpeg",.85).split(",")[1]})};im.onerror=function(){no(new Error("사진을 열 수 없어요"))};im.src=u})}
+function imgRead(files){
+  files=[].concat(files).slice(0,6);var p=$("pst");
+  if(!key){p.textContent="먼저 비밀번호를 넣어 주세요";return}
+  p.textContent="사진 읽는 중… (10~30초)";
+  Promise.all(files.map(shrink)).then(function(imgs){return post({action:"ocr",images:imgs,year:yr,today:today()})})
+  .then(function(j){if(!j.ok)throw new Error(j.error==="key"?"비밀번호 오류":j.error);
+    found=j.items.filter(function(f,i,a){return a.findIndex(function(g){return g.d===f.d&&g.ty===f.ty&&g.a===f.a&&g.c===f.c})===i});
+    p.textContent=found.length?"읽은 내역을 확인하고 추가하세요":"읽을 수 있는 거래가 없어요";showFound()})
+  .catch(function(e){p.textContent="사진을 읽지 못했어요 ("+e.message+")"})}
+$("pimg").onchange=function(){if(this.files.length)imgRead(Array.from(this.files));this.value=""};
+$("paste").addEventListener("paste",function(e){var it=(e.clipboardData&&e.clipboardData.items)||[];for(var k=0;k<it.length;k++)if(it[k].type.indexOf("image")===0){var b=it[k].getAsFile();if(b){e.preventDefault();imgRead(b)}return}});
+$("bphoto").onclick=function(){$("pimg").click()};
 $("allb").onclick=function(){all=!all;ft="";ed=null;render()};
 $("btext").onclick=function(){var p=$("ptext");p.style.display=p.style.display==="none"?"":"none"};
 $("bk").onclick=function(){var s=JSON.stringify(S);$("bkt").value=s;try{navigator.clipboard.writeText(s)}catch(e){}};
