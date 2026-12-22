@@ -91,6 +91,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--pk)}
 .sw:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.sw::before{transition:none}}
 #sync{text-align:right;margin:-4px 4px 8px;cursor:pointer}
+.sw span{pointer-events:none}
+#e_tsw{flex:1 1 100%;height:42px}
 </style>
 </head>
 <body>
@@ -165,8 +167,8 @@ function tagLabel(t){var m=String(t||"").match(/^(\d{2})(0[1-9]|1[0-2])(.*)$/);r
 function cbr(c){return esc(c).replace(/\s*\/\s*/g,"<br>")}
 function tabOf(id){return S.ops.items.some(function(i){return i.id===id})?"ops":"sp"}
 function mergedT(){return{open:(+S.ops.open||0)+(+S.sp.open||0),items:S.ops.items.concat(S.sp.items)}}
-function editRow(i){var tn=bare(i.tag);
-  return'<tr><td colspan="4" style="text-align:left;background:var(--bg)"><div class="row" style="margin:0"><input id="e_d" type="date" class="sm" style="flex:1 1 150px" value="'+esc(i.d)+'"><select id="e_ty"><option value="in"'+(i.ty==="in"?" selected":"")+'>수입</option><option value="out"'+(i.ty==="out"?" selected":"")+'>지출</option></select><input id="e_c" class="f1" style="flex:1 1 100%" value="'+esc(i.c)+'"><input id="e_a" class="sm" type="number" inputmode="numeric" value="'+i.a+'"><input id="e_tn" class="sm" style="flex:2 1 170px" list="tl" placeholder="태그 이름" value="'+esc(tn)+'"></div><div class="row">'+(edDel?'<span class="out" style="align-self:center">정말 삭제할까요? 되돌릴 수 없어요.</span><button class="btn" style="background:var(--out)" data-dy="'+i.id+'">삭제 확정</button><button class="btn g" data-cn="1">취소</button>':'<button class="btn" data-sv="'+i.id+'">저장</button><button class="btn g" data-cn="1">취소</button><button class="btn g" style="margin-left:auto;color:var(--out)" data-dl="'+i.id+'">삭제</button>')+'</div></td></tr>'}
+function editRow(i){var tn=bare(i.tag),tb=tabOf(i.id);
+  return'<tr><td colspan="4" style="text-align:left;background:var(--bg)"><div class="row" style="margin:0"><button type="button" class="sw'+(tb==="sp"?" o":"")+'" id="e_tsw" role="switch" aria-checked="'+(tb==="sp")+'" aria-label="특별재정으로 옮기기"><span>경상비</span><span>특별재정</span></button><input type="hidden" id="e_tb" value="'+tb+'"><input id="e_d" type="date" class="sm" style="flex:1 1 150px" value="'+esc(i.d)+'"><select id="e_ty"><option value="in"'+(i.ty==="in"?" selected":"")+'>수입</option><option value="out"'+(i.ty==="out"?" selected":"")+'>지출</option></select><input id="e_c" class="f1" style="flex:1 1 100%" value="'+esc(i.c)+'"><input id="e_a" class="sm" type="number" inputmode="numeric" value="'+i.a+'"><input id="e_tn" class="sm" style="flex:2 1 170px" list="tl" placeholder="태그 이름" value="'+esc(tn)+'"></div><div class="row">'+(edDel?'<span class="out" style="align-self:center">정말 삭제할까요? 되돌릴 수 없어요.</span><button class="btn" style="background:var(--out)" data-dy="'+i.id+'">삭제 확정</button><button class="btn g" data-cn="1">취소</button>':'<button class="btn" data-sv="'+i.id+'">저장</button><button class="btn g" data-cn="1">취소</button><button class="btn g" style="margin-left:auto;color:var(--out)" data-dl="'+i.id+'">삭제</button>')+'</div></td></tr>'}
 function render(){
   $("t_ops").className=!all&&cur==="ops"?"on":"";$("t_sp").className=!all&&cur==="sp"?"on":"";
   var t=all?mergedT():T();var yh="";[S.ops,S.sp].forEach(function(x){x.items.forEach(function(i){var y=yrOf(i);if(y>ymax)ymax=y})});for(var y=2026;y<=ymax;y++)yh+='<button class="'+(y===yr?"on":"")+'" data-y="'+y+'">'+y+'</button>';$("yrs").innerHTML=yh+'<button data-y="+">＋ 연도</button>';$("allb").className="chip"+(all?" on":"");$("addcard").style.display=all?"none":"";
@@ -191,7 +193,7 @@ function render(){
   var li=shown.filter(function(i){return i.ty==="in"}),lo=shown.filter(function(i){return i.ty==="out"});
   function col(l,cls,ttl,sum){return'<div><div style="background:var(--pri);color:#fff;text-align:center;padding:6px;border-radius:8px 8px 0 0;font-weight:600">'+ttl+'</div><table style="min-width:0"><tr style="background:#fff7a8;color:#333;font-weight:700"><td colspan="2">합계</td><td class="r">'+won(sum)+'</td><td></td></tr>'+(l.map(function(i){if(i.id===ed)return editRow(i);return'<tr><td style="width:40px;line-height:1.25"><div style="font-size:12px;color:var(--sub)">'+(+i.d.slice(5,7))+'월</div><div>'+(+i.d.slice(8,10))+'일</div></td><td class="l">'+cbr(i.c)+(all&&!i.auto?' <span class="hint" style="margin:0">·'+(tabOf(i.id)==="ops"?"경상":"특별")+'</span>':'')+(i.tag&&!ft?'<br><span class="tag" data-t="'+esc(i.tag)+'">#'+esc(tagLabel(i.tag))+'</span>':'')+'</td><td class="r '+cls+'">'+won(i.a)+'</td><td style="width:44px">'+(i.auto?'<span class="hint">자동</span>':'<button class="x" style="font-size:17px;padding:6px;min-width:36px;min-height:36px;cursor:pointer" title="편집" aria-label="편집" data-ed="'+i.id+'">✏️</button>')+'</td></tr>'}).join("")||'<tr><td class="hint">없음</td></tr>')+'</table></div>'}
   $("sbs").innerHTML=col(li,"in","수입",si)+col(lo,"out","지출",so);
-  $("sbh").textContent=(all?"경상비+특별재정 합쳐서 보는 중 · ":"")+(fm?fm+"월 · ":"")+(ft?"‘"+tagLabel(ft)+"’ 태그 기준 · ":"")+"수입 − 지출 = "+won(si-so);
+  $("sbh").textContent=(moved?"✔ "+moved+" · ":"")+(all?"경상비+특별재정 합쳐서 보는 중 · ":"")+(fm?fm+"월 · ":"")+(ft?"‘"+tagLabel(ft)+"’ 태그 기준 · ":"")+"수입 − 지출 = "+won(si-so);
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function bare(t){return String(t||"").replace(/^\d{2}(0[1-9]|1[0-2])(?=.)/,"")}
@@ -199,8 +201,8 @@ function bare(t){return String(t||"").replace(/^\d{2}(0[1-9]|1[0-2])(?=.)/,"")}
 function rtag(n,d,l){n=n.trim();if(!n)return"";var ts=l.map(function(i){return i.tag||""});if(ts.indexOf(n)>=0)return n;var m=ts.filter(function(t){return t!==bare(t)&&bare(t)===n&&t.slice(0,2)===d.slice(2,4)}).sort();return m.length?m[m.length-1]:n}
 function putItem(tab,it){api({action:"upsert",tab:tab,item:{id:it.id,d:it.d,ty:it.ty,c:it.c,a:it.a,tag:it.tag}})}
 function addItem(o){var it={id:Date.now()+(idn++),d:o.d,ty:o.ty,c:o.c,a:o.a,tag:o.tag||""};payFix([it]);T().items.push(it);putItem(cur,it);var ny=+it.d.slice(0,4);if(ny>=2026)yr=ny}
-$("t_ops").onclick=function(){all=false;cur="ops";ft="";ed=null;render()};
-$("t_sp").onclick=function(){all=false;cur="sp";ft="";ed=null;render()};
+$("t_ops").onclick=function(){moved="";all=false;cur="ops";ft="";ed=null;render()};
+$("t_sp").onclick=function(){moved="";all=false;cur="sp";ft="";ed=null;render()};
 $("d").value=today();
 $("tysw").onclick=function(){var o=$("ty").value==="in";$("ty").value=o?"out":"in";this.classList.toggle("o",o);this.setAttribute("aria-checked",o)};
 $("add").onclick=function(){
@@ -214,12 +216,15 @@ document.addEventListener("click",function(e){
   if(t.dataset&&t.dataset.y){if(t.dataset.y==="+"){ymax++;try{localStorage.setItem("finance-ymax",ymax)}catch(e){}yr=ymax}else yr=+t.dataset.y;ft="";$("d").value=yr+today().slice(4);render()}
   if(t.dataset&&t.dataset.m!==undefined){fm=+t.dataset.m;render()}
   if(t.dataset&&t.dataset.ed){ed=+t.dataset.ed;edDel=false;render()}
+  if(t.id==="e_tsw"){var sp=$("e_tb").value!=="sp";$("e_tb").value=sp?"sp":"ops";t.classList.toggle("o",sp);t.setAttribute("aria-checked",sp)}
   if(t.dataset&&t.dataset.cn){ed=null;edDel=false;render()}
   if(t.dataset&&t.dataset.dl){edDel=true;render()}
   if(t.dataset&&t.dataset.dy){var did2=+t.dataset.dy,tk=tabOf(did2),tb=S[tk];tb.items=tb.items.filter(function(i){return i.id!==did2});api({action:"delete",tab:tk,id:did2});ed=null;edDel=false;save();render()}
-  if(t.dataset&&t.dataset.sv){var eit=S.ops.items.concat(S.sp.items).filter(function(i){return i.id===+t.dataset.sv})[0],ea=Math.abs(+$("e_a").value);if(eit&&ea&&$("e_c").value.trim()){eit.ty=$("e_ty").value;eit.c=$("e_c").value.trim();eit.a=ea;eit.d=$("e_d").value||eit.d;var etn=$("e_tn").value.trim();if(etn!==bare(eit.tag))eit.tag=rtag(etn,eit.d,S[tabOf(eit.id)].items);var eny=+eit.d.slice(0,4);if(eny>=2026)yr=eny;putItem(tabOf(eit.id),eit);ed=null;save();render()}}
+  if(t.dataset&&t.dataset.sv){var eit=S.ops.items.concat(S.sp.items).filter(function(i){return i.id===+t.dataset.sv})[0],ea=Math.abs(+$("e_a").value);if(eit&&ea&&$("e_c").value.trim()){eit.ty=$("e_ty").value;eit.c=$("e_c").value.trim();eit.a=ea;eit.d=$("e_d").value||eit.d;var ot=tabOf(eit.id),nt=$("e_tb").value==="sp"?"sp":"ops";var etn=$("e_tn").value.trim();if(etn!==bare(eit.tag)||nt!==ot)eit.tag=rtag(etn,eit.d,S[nt].items);var eny=+eit.d.slice(0,4);if(eny>=2026)yr=eny;
+      if(nt!==ot){S[ot].items=S[ot].items.filter(function(x){return x.id!==eit.id});S[nt].items.push(eit);putItem(nt,eit);api({action:"delete",tab:ot,id:eit.id});moved=(nt==="sp"?"특별재정":"경상비")+"으로 옮겼어요: "+eit.c}else putItem(ot,eit);
+      ed=null;save();render()}}
 });
-var found=[];
+var found=[],moved="";
 $("parse").onclick=function(){
   var y=new Date().getFullYear();found=[];
   $("paste").value.split(/\n+/).forEach(function(line){
