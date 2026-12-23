@@ -134,13 +134,19 @@ input:focus,select:focus,textarea:focus{border-color:var(--pk)}
 #mchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #mchips .chip{display:flex;align-items:center;justify-content:center;min-height:40px;padding:4px 6px;border-radius:14px}
 #mchips .chip[data-m="0"]{grid-column:1/-1}
+#chips .chip[data-t=""]{grid-column:1/-1}
 .sbs.one{grid-template-columns:1fr;min-width:0}
 .sbsw{height:40px;font-size:15px}
 .sbpanel{background:#f6f1fd;border-radius:16px;padding:6px 10px 8px;margin-top:8px}
-#sbsetb.on,#expmb.on{background:#7c4dcc;border-color:#7c4dcc;color:#fff}
+#sbsetb,#expmb{white-space:nowrap}
 .expsw{display:grid;grid-template-columns:1fr 1fr;flex:1 1 100%;height:40px;padding:3px;gap:3px;border:2px solid var(--line);border-radius:99px;background:var(--bg)}
 .expsw button{border:0;border-radius:99px;background:none;color:var(--tx);font:400 15px "Jua","Gowun Dodum",sans-serif;cursor:pointer}
 .expsw button:active,.expsw button:focus-visible{background:#7c4dcc;color:#fff;outline:none}
+#tagfold{display:flex;align-items:center;gap:6px;border:0;background:none;padding:6px 0;color:var(--tx);font:inherit;cursor:pointer}
+#tagfold span,#tagfold b{pointer-events:none}
+#tagfold .fold{font-size:14px;color:var(--sub);transition:transform .18s}
+#tagfold[aria-expanded="false"] .fold{transform:rotate(-90deg)}
+@media (prefers-reduced-motion:reduce){#tagfold .fold{transition:none}}
 </style>
 </head>
 <body>
@@ -179,10 +185,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--pk)}
 </div>
 
 <div class="card">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>🏷️ 태그</b><span style="display:flex;align-items:center;gap:10px"><button type="button" id="tagedb" role="switch" aria-checked="false"><span class="ml">수정</span><span class="tr"><span class="kn"></span></span></button><button type="button" id="multib" role="switch" aria-checked="false"><span class="ml">중복체크</span><span class="tr"><span class="kn"></span></span></button></span></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><button type="button" id="tagfold" aria-expanded="true"><b>🏷️ 태그</b><span class="fold">▾</span></button><span id="tagctl" style="display:flex;align-items:center;gap:10px"><button type="button" id="tagedb" role="switch" aria-checked="false"><span class="ml">수정</span><span class="tr"><span class="kn"></span></span></button><button type="button" id="multib" role="switch" aria-checked="false"><span class="ml">중복체크</span><span class="tr"><span class="kn"></span></span></button></span></div>
+  <div id="tagbody">
   <div class="chips" id="chips" style="margin-top:8px"></div>
   <div id="tagedit" class="card" style="display:none;margin:10px 0 0;box-shadow:none"></div>
   <div class="chips" id="mchips" style="margin-top:8px"></div>
+  </div>
   <div class="hint" id="fh"></div>
 </div>
 
@@ -190,7 +198,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--pk)}
 <thead><tr><th>날짜</th><th>구분</th><th>내용</th><th>태그</th><th>수입</th><th>지출</th><th>잔액</th><th></th></tr></thead>
 <tbody id="tb"></tbody></table></div>
 
-<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>💰 수입 · 지출</b><span style="display:flex;gap:6px"><button type="button" class="chip" id="sbsetb">⚙ 설정</button><button type="button" class="chip" id="expmb">⬇ 내보내기</button></span></div><div class="row sbpanel" id="sbset" style="gap:8px;display:none"><button type="button" class="sw sbsw" id="sortsw" role="switch" aria-checked="false" aria-label="최신순으로 보기"><span>오래된순</span><span>최신순</span></button><button type="button" class="sw sbsw" id="mergesw" role="switch" aria-checked="false" aria-label="합쳐서 보기"><span>나눠서</span><span>합쳐서</span></button></div><div class="sbpanel" id="expm" style="display:none"><div class="row"><div class="expsw"><button type="button" id="expb">일부 내보내기</button><button type="button" id="expall">전체 내보내기</button></div></div></div><div class="hint" id="sbh"></div><div class="tw"><div class="sbs" id="sbs"></div></div></div>
+<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>💰 수입 · 지출</b><span style="display:flex;gap:12px"><button type="button" class="tgl" id="sbsetb" role="switch" aria-checked="false"><span>설정</span><span class="tr"><span class="kn"></span></span></button><button type="button" class="tgl" id="expmb" role="switch" aria-checked="false"><span>내보내기</span><span class="tr"><span class="kn"></span></span></button></span></div><div class="row sbpanel" id="sbset" style="gap:8px;display:none"><button type="button" class="sw sbsw" id="sortsw" role="switch" aria-checked="false" aria-label="최신순으로 보기"><span>오래된순</span><span>최신순</span></button><button type="button" class="sw sbsw" id="mergesw" role="switch" aria-checked="false" aria-label="합쳐서 보기"><span>나눠서</span><span>합쳐서</span></button></div><div class="sbpanel" id="expm" style="display:none"><div class="row"><div class="expsw"><button type="button" id="expb">일부 내보내기</button><button type="button" id="expall">전체 내보내기</button></div></div></div><div class="hint" id="sbh"></div><div class="tw"><div class="sbs" id="sbs"></div></div></div>
 
 
 </div>
@@ -299,10 +307,13 @@ document.addEventListener("click",function(e){var t=e.target;if(!t.dataset)retur
   else if(t.dataset.tdelok){var n=retag(tagSel,"");moved="태그를 뗐어요: "+n+"건";tagSel="";tagDel=false;save();render()}
   else if(t.dataset.tsave){var d=$("te_d").value.trim(),nm=$("te_n").value.trim();if(d&&!/^\d{2}(0[1-9]|1[0-2])$/.test(d)){$("te_d").focus();return}if(!nm)return;var to=d+nm;if(to===tagSel){tagSel="";render();return}var n=retag(tagSel,to);moved="태그를 바꿨어요: "+n+"건 → "+tagLabel(to);tagSel="";save();render()}});
 var newest=false,merged=false;try{newest=localStorage.getItem("finance-newest")==="1";merged=localStorage.getItem("finance-merged")==="1"}catch(e){}
-function sbPanel(w){["sbset","expm"].forEach(function(k){var open=k===w&&$(k).style.display==="none";$(k).style.display=open?"":"none";$(k==="sbset"?"sbsetb":"expmb").classList.toggle("on",open)})}
+function sbPanel(w){["sbset","expm"].forEach(function(k){var open=k===w&&$(k).style.display==="none";$(k).style.display=open?"":"none";$(k==="sbset"?"sbsetb":"expmb").setAttribute("aria-checked",open)})}
 $("sbsetb").onclick=function(){sbPanel("sbset")};$("expmb").onclick=function(){sbPanel("expm")};
 $("sortsw").onclick=function(){newest=!newest;try{localStorage.setItem("finance-newest",newest?"1":"0")}catch(e){}render()};
 $("mergesw").onclick=function(){merged=!merged;try{localStorage.setItem("finance-merged",merged?"1":"0")}catch(e){}render()};
+var tagOpen=true;try{tagOpen=localStorage.getItem("finance-tagopen")!=="0"}catch(e){}
+function applyTagFold(){$("tagbody").style.display=tagOpen?"":"none";$("tagctl").style.visibility=tagOpen?"":"hidden";$("tagfold").setAttribute("aria-expanded",tagOpen)}
+$("tagfold").onclick=function(){tagOpen=!tagOpen;if(!tagOpen&&tagEd){tagEd=false;tagSel="";render()}try{localStorage.setItem("finance-tagopen",tagOpen?"1":"0")}catch(e){}applyTagFold()};applyTagFold();
 $("atsw").onclick=function(){addTab=addTab==="sp"?"ops":"sp";render()};
 $("tysw").onclick=function(){var o=$("ty").value==="in";$("ty").value=o?"out":"in";this.classList.toggle("o",o);this.setAttribute("aria-checked",o)};
 $("add").onclick=function(){
