@@ -103,14 +103,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--pk)}
 .swcol .sw{flex:none;height:46px}
 .x-unused{min-width:40px;height:34px;border:2px solid var(--line);border-radius:99px;background:var(--bg);color:var(--tx);font:400 15px "Jua","Gowun Dodum",sans-serif;cursor:pointer}
 #sbs .tag{font-size:.85em}
-#multib{display:flex;align-items:center;gap:8px;border:0;background:none;padding:4px 0;color:var(--tx);font:400 15px "Jua","Gowun Dodum",sans-serif;cursor:pointer}
-#multib span{pointer-events:none}
-#multib .tr{position:relative;width:52px;height:30px;border-radius:99px;background:var(--line);transition:background .18s}
-#multib .kn{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
-#multib[aria-checked="true"] .tr{background:#7c4dcc}
-#multib[aria-checked="true"] .kn{transform:translateX(22px)}
-#multib:focus-visible .tr{outline:3px solid var(--pri);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){#multib .tr,#multib .kn{transition:none}}
+#multib,#tagedb{display:flex;align-items:center;gap:8px;border:0;background:none;padding:4px 0;color:var(--tx);font:400 15px "Jua","Gowun Dodum",sans-serif;cursor:pointer}
+#multib span,#tagedb span{pointer-events:none}
+#multib .tr,#tagedb .tr{position:relative;width:52px;height:30px;border-radius:99px;background:var(--line);transition:background .18s}
+#multib .kn,#tagedb .kn{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
+#multib[aria-checked="true"] .tr,#tagedb[aria-checked="true"] .tr{background:#7c4dcc}
+#multib[aria-checked="true"] .kn,#tagedb[aria-checked="true"] .kn{transform:translateX(22px)}
+#multib:focus-visible .tr,#tagedb:focus-visible .tr{outline:3px solid var(--pri);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#multib .tr,#multib .kn,#tagedb .tr,#tagedb .kn{transition:none}}
 .tgl{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:2px 0;color:var(--sub);font:400 14px "Jua","Gowun Dodum",sans-serif;cursor:pointer}
 .tgl span{pointer-events:none}
 .tgl .tr{position:relative;width:46px;height:26px;border-radius:99px;background:var(--line);transition:background .18s}
@@ -127,7 +127,20 @@ input:focus,select:focus,textarea:focus{border-color:var(--pk)}
 .chip.two small{font-size:.8em;opacity:.75}
 .chip small,.chip span{pointer-events:none}
 #chips.editing .chip[data-t]:not([data-t=""]):not([data-t="미지정"]){border-style:dashed;border-color:#7c4dcc}
-#tagedb.on{background:#7c4dcc;border-color:#7c4dcc;color:#fff}
+#fillbar{background:#f1ebfb;border:2px dashed #7c4dcc;border-radius:16px;padding:8px 12px;margin:8px 0;font-size:14px}
+#fillbar .row{margin-top:6px}
+#fillbar .btn{padding:6px 12px;font-size:14px}
+.miss{border-color:#e0577a!important;background:#fff4f6!important}
+#mchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#mchips .chip{display:flex;align-items:center;justify-content:center;min-height:40px;padding:4px 6px;border-radius:14px}
+#mchips .chip[data-m="0"]{grid-column:1/-1}
+.sbs.one{grid-template-columns:1fr;min-width:0}
+.sbsw{height:40px;font-size:15px}
+.sbpanel{background:#f6f1fd;border-radius:16px;padding:6px 10px 8px;margin-top:8px}
+#sbsetb.on,#expmb.on{background:#7c4dcc;border-color:#7c4dcc;color:#fff}
+.expsw{display:grid;grid-template-columns:1fr 1fr;flex:1 1 100%;height:40px;padding:3px;gap:3px;border:2px solid var(--line);border-radius:99px;background:var(--bg)}
+.expsw button{border:0;border-radius:99px;background:none;color:var(--tx);font:400 15px "Jua","Gowun Dodum",sans-serif;cursor:pointer}
+.expsw button:active,.expsw button:focus-visible{background:#7c4dcc;color:#fff;outline:none}
 </style>
 </head>
 <body>
@@ -143,6 +156,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--pk)}
   <div id="ptext" style="display:none"><textarea id="paste" placeholder="거래내역·알림 문자를 붙여넣으세요&#10;2026/12/21 21:17 스포츠몬스터 출금 585,000원"></textarea><div class="hint">PC에서는 이 칸에 캡처 사진을 붙여넣기(Ctrl+V)해도 돼요.</div><div class="row"><button class="btn" id="parse" style="flex:1 1 100%">읽어서 정리하기</button></div></div>
   <div id="prevbox" style="display:none"><div class="hint">👇 확인하고 금액을 고친 뒤 추가하세요. 공통 태그는 선택한 항목 전체에 붙어요.</div><div class="row"><input id="ptag" class="sm" style="flex:2 1 180px" list="tl" placeholder="공통 태그 이름"></div><div id="prev"></div></div>
   <hr style="border:0;border-top:2px dashed var(--line);margin:12px 0">
+  <div id="fillbar" style="display:none"></div>
   <div class="row addtop">
     <input id="d" type="date">
     <div class="swcol"><button type="button" class="sw" id="atsw" role="switch" aria-checked="false" aria-label="특별재정에 추가"><span>경상비</span><span>특별재정</span></button><input type="hidden" id="ty" value="in"><button type="button" class="sw" id="tysw" role="switch" aria-checked="false" aria-label="지출로 기록"><span>수입</span><span>지출</span></button></div>
@@ -165,7 +179,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--pk)}
 </div>
 
 <div class="card">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>🏷️ 태그</b><span style="display:flex;align-items:center;gap:10px"><button type="button" class="chip" id="tagedb">✏️ 수정</button><button type="button" id="multib" role="switch" aria-checked="false"><span class="ml">중복체크</span><span class="tr"><span class="kn"></span></span></button></span></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>🏷️ 태그</b><span style="display:flex;align-items:center;gap:10px"><button type="button" id="tagedb" role="switch" aria-checked="false"><span class="ml">수정</span><span class="tr"><span class="kn"></span></span></button><button type="button" id="multib" role="switch" aria-checked="false"><span class="ml">중복체크</span><span class="tr"><span class="kn"></span></span></button></span></div>
   <div class="chips" id="chips" style="margin-top:8px"></div>
   <div id="tagedit" class="card" style="display:none;margin:10px 0 0;box-shadow:none"></div>
   <div class="chips" id="mchips" style="margin-top:8px"></div>
@@ -176,7 +190,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--pk)}
 <thead><tr><th>날짜</th><th>구분</th><th>내용</th><th>태그</th><th>수입</th><th>지출</th><th>잔액</th><th></th></tr></thead>
 <tbody id="tb"></tbody></table></div>
 
-<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>💰 수입 · 지출</b><span style="display:flex;flex-direction:column;align-items:stretch;gap:5px"><button type="button" class="chip" id="expb">⬇ 내보내기</button><button type="button" class="chip" id="expall">⬇ 전체 내보내기</button></span></div><div class="hint" id="sbh"></div><div class="tw"><div class="sbs" id="sbs"></div></div></div>
+<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>💰 수입 · 지출</b><span style="display:flex;gap:6px"><button type="button" class="chip" id="sbsetb">⚙ 설정</button><button type="button" class="chip" id="expmb">⬇ 내보내기</button></span></div><div class="row sbpanel" id="sbset" style="gap:8px;display:none"><button type="button" class="sw sbsw" id="sortsw" role="switch" aria-checked="false" aria-label="최신순으로 보기"><span>오래된순</span><span>최신순</span></button><button type="button" class="sw sbsw" id="mergesw" role="switch" aria-checked="false" aria-label="합쳐서 보기"><span>나눠서</span><span>합쳐서</span></button></div><div class="sbpanel" id="expm" style="display:none"><div class="row"><div class="expsw"><button type="button" id="expb">일부 내보내기</button><button type="button" id="expall">전체 내보내기</button></div></div></div><div class="hint" id="sbh"></div><div class="tw"><div class="sbs" id="sbs"></div></div></div>
 
 
 </div>
@@ -229,7 +243,10 @@ function render(){
   lastShown=shown;lastLbl=[yr+"년",all?"합쳐서":(cur==="sp"?"특별재정":"경상비"),fmL,ftL].filter(Boolean).join("_");
   var li=shown.filter(function(i){return i.ty==="in"}),lo=shown.filter(function(i){return i.ty==="out"});
   function col(l,cls,ttl,sum){return'<div><div style="background:var(--pri);color:#fff;text-align:center;padding:6px;border-radius:8px 8px 0 0;font-weight:600">'+ttl+'</div><table style="min-width:0"><tr style="background:#fff7a8;color:#333;font-weight:700"><td colspan="2">합계</td><td class="r">'+won(sum)+'</td><td></td></tr>'+(l.map(function(i){if(i.id===ed)return editRow(i);return'<tr><td style="width:40px;line-height:1.25"><div style="font-size:.85em;color:var(--sub)">'+(+i.d.slice(5,7))+'월</div><div>'+(+i.d.slice(8,10))+'일</div></td><td class="l">'+cbr(i.c)+(all&&!i.auto?' <span class="hint" style="margin:0">·'+(tabOf(i.id)==="ops"?"경상":"특별")+'</span>':'')+(i.tag&&FT.length!==1?'<br><span class="tag" data-t="'+esc(i.tag)+'">#'+esc(tagLabel(i.tag))+'</span>':'')+'</td><td class="r '+cls+'">'+won(i.a)+'</td><td style="width:44px">'+(i.auto?'<span class="hint">자동</span>':'<button class="x" style="font-size:17px;padding:6px;min-width:36px;min-height:36px;cursor:pointer" title="편집" aria-label="편집" data-ed="'+i.id+'">✏️</button>')+'</td></tr>'}).join("")||'<tr><td class="hint">없음</td></tr>')+'</table></div>'}
-  $("sbs").innerHTML=col(li,"in","수입",si)+col(lo,"out","지출",so);
+  var srt=function(l){return newest?l.slice().reverse():l};$("sbs").className="sbs"+(merged?" one":"");
+  $("sbs").innerHTML=merged?one(srt(shown)):col(srt(li),"in","수입",si)+col(srt(lo),"out","지출",so);
+  function one(l){return'<div><div style="background:var(--pri);color:#fff;text-align:center;padding:6px;border-radius:8px 8px 0 0;font-weight:600">수입 · 지출</div><table style="min-width:0"><tr style="background:#fff7a8;color:#333;font-weight:700"><td colspan="2">합계</td><td class="r"><span class="in" style="white-space:nowrap">'+won(si)+'</span><br><span class="out" style="white-space:nowrap">−'+won(so)+'</span></td><td></td></tr>'+(l.map(function(i){if(i.id===ed)return editRow(i);var inn=i.ty==="in";return'<tr><td style="width:46px;line-height:1.25;white-space:nowrap"><div style="font-size:.85em;color:var(--sub)">'+(+i.d.slice(5,7))+'월</div><div>'+(+i.d.slice(8,10))+'일</div></td><td class="l"><span class="'+(inn?"in":"out")+'" style="font-size:.8em">'+(inn?"수입":"지출")+'</span> '+cbr(i.c)+(all&&!i.auto?' <span class="hint" style="margin:0">·'+(tabOf(i.id)==="ops"?"경상":"특별")+'</span>':'')+(i.tag&&FT.length!==1?'<br><span class="tag" data-t="'+esc(i.tag)+'">#'+esc(tagLabel(i.tag))+'</span>':'')+'</td><td class="r '+(inn?"in":"out")+'" style="white-space:nowrap">'+(inn?"+":"−")+won(i.a)+'</td><td style="width:44px">'+(i.auto?'<span class="hint">자동</span>':'<button class="x" style="font-size:17px;padding:6px;min-width:36px;min-height:36px;cursor:pointer" title="편집" aria-label="편집" data-ed="'+i.id+'">✏️</button>')+'</td></tr>'}).join("")||'<tr><td class="hint">없음</td></tr>')+'</table></div>'}
+  $("sortsw").classList.toggle("o",newest);$("sortsw").setAttribute("aria-checked",newest);$("mergesw").classList.toggle("o",merged);$("mergesw").setAttribute("aria-checked",merged);
   $("sbh").textContent=(moved?"✔ "+moved+" · ":"")+(all?"경상비+특별재정 합쳐서 보는 중 · ":"")+(fm?fmL+" · ":"")+(ft?"‘"+ftL+"’ 태그 기준 · ":"")+"수입 − 지출 = "+won(si-so);
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -251,7 +268,7 @@ function exportRows(rows,lbl){
   try{var u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);st("내보냈어요: "+name)}
   catch(e){st("내보내기에 실패했어요",1)}};
 $("expb").onclick=function(){exportRows(lastShown,lastLbl)};
-$("expall").onclick=function(){var d=new Date();exportRows(S.ops.items.concat(S.sp.items).slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.id-b.id}),"전체_"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0"))};
+$("expall").onclick=function(){exportRows(S.ops.items.concat(S.sp.items).filter(function(i){return yrOf(i)===yr}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.id-b.id}),yr+"년_전체")};
 var YH=[],ysOpen=false;try{YH=JSON.parse(localStorage.getItem("finance-yhide")||"[]").map(Number)}catch(e){YH=[]}
 function saveYH(){try{localStorage.setItem("finance-yhide",JSON.stringify(YH))}catch(e){}}
 function renderYset(){var c=$("yset");if(!ysOpen){c.style.display="none";return}c.style.display="";
@@ -265,7 +282,7 @@ document.addEventListener("click",function(e){var t=e.target;if(!t.dataset)retur
 var tagEd=false,tagSel="",tagDel=false;
 function tagTabs(){return all?["ops","sp"]:[cur]}
 function tagCount(n){var c=0;tagTabs().forEach(function(k){S[k].items.forEach(function(i){if(i.tag===n)c++})});return c}
-function renderTagEdit(){var b=$("tagedit");$("chips").classList.toggle("editing",tagEd);$("tagedb").className="chip"+(tagEd?" on":"");$("tagedb").textContent=tagEd?"✔ 수정 끝":"✏️ 수정";
+function renderTagEdit(){var b=$("tagedit");$("chips").classList.toggle("editing",tagEd);$("tagedb").setAttribute("aria-checked",tagEd);
   if(!tagEd){b.style.display="none";return}b.style.display="";
   if(!tagSel||!tagCount(tagSel)){tagSel="";b.innerHTML='<p class="hint" style="margin:0">바꿀 태그를 누르세요. 그 태그가 달린 내역이 한 번에 바뀌어요.</p>';return}
   var m=tagSel.match(/^(\d{2}(?:0[1-9]|1[0-2]))(.*)$/),td=m?m[1]:"",tn=m?m[2]:tagSel;
@@ -281,12 +298,17 @@ document.addEventListener("click",function(e){var t=e.target;if(!t.dataset)retur
   else if(t.dataset.tdel){tagDel=true;render()}
   else if(t.dataset.tdelok){var n=retag(tagSel,"");moved="태그를 뗐어요: "+n+"건";tagSel="";tagDel=false;save();render()}
   else if(t.dataset.tsave){var d=$("te_d").value.trim(),nm=$("te_n").value.trim();if(d&&!/^\d{2}(0[1-9]|1[0-2])$/.test(d)){$("te_d").focus();return}if(!nm)return;var to=d+nm;if(to===tagSel){tagSel="";render();return}var n=retag(tagSel,to);moved="태그를 바꿨어요: "+n+"건 → "+tagLabel(to);tagSel="";save();render()}});
+var newest=false,merged=false;try{newest=localStorage.getItem("finance-newest")==="1";merged=localStorage.getItem("finance-merged")==="1"}catch(e){}
+function sbPanel(w){["sbset","expm"].forEach(function(k){var open=k===w&&$(k).style.display==="none";$(k).style.display=open?"":"none";$(k==="sbset"?"sbsetb":"expmb").classList.toggle("on",open)})}
+$("sbsetb").onclick=function(){sbPanel("sbset")};$("expmb").onclick=function(){sbPanel("expm")};
+$("sortsw").onclick=function(){newest=!newest;try{localStorage.setItem("finance-newest",newest?"1":"0")}catch(e){}render()};
+$("mergesw").onclick=function(){merged=!merged;try{localStorage.setItem("finance-merged",merged?"1":"0")}catch(e){}render()};
 $("atsw").onclick=function(){addTab=addTab==="sp"?"ops":"sp";render()};
 $("tysw").onclick=function(){var o=$("ty").value==="in";$("ty").value=o?"out":"in";this.classList.toggle("o",o);this.setAttribute("aria-checked",o)};
 $("add").onclick=function(){
-  var a=+$("a").value;if(!a||!$("c").value.trim())return;
+  var a=+$("a").value,bad=[["d",!$("d").value],["c",!$("c").value.trim()],["a",!a]].filter(function(x){return x[1]});bad.forEach(function(x){$(x[0]).classList.add("miss")});if(bad.length){$(bad[0][0]).focus();return}
   addItem({d:$("d").value||today(),ty:$("ty").value,c:$("c").value.trim(),a:Math.abs(a),tag:rtag($("tg").value,$("d").value||today(),S[addTab].items)});
-  $("c").value="";$("a").value="";save();render()};
+  $("c").value="";$("a").value="";save();if(fillQ.length){fillI++;showFill()}render()};
 document.addEventListener("click",function(e){
   var t=e.target;
   if(t.dataset&&t.dataset.t!==undefined&&(t.classList.contains("chip")||t.classList.contains("tag"))){if(tagEd&&t.closest("#chips")&&t.dataset.t&&t.dataset.t!=="미지정"){tagSel=t.dataset.t;tagDel=false;render()}else pickT(t.dataset.t)}
@@ -331,9 +353,24 @@ function imgRead(files){
   p.textContent="사진 읽는 중… (10~30초)";
   Promise.all(files.map(shrink)).then(function(imgs){return post({action:"ocr",images:imgs,year:yr,today:today()})})
   .then(function(j){if(!j.ok)throw new Error(j.error==="key"?"비밀번호 오류":j.error);
-    found=j.items.filter(function(f,i,a){return a.findIndex(function(g){return g.d===f.d&&g.ty===f.ty&&g.a===f.a&&g.c===f.c})===i});
-    p.textContent=found.length?"읽은 내역을 확인하고 추가하세요":"읽을 수 있는 거래가 없어요";showFound()})
+    var its=(j.items||[]).filter(function(f,i,a){return a.findIndex(function(g){return g.d===f.d&&g.ty===f.ty&&g.a===f.a&&g.c===f.c})===i});
+    p.textContent=its.length?"":"읽을 수 있는 거래가 없어요";if(its.length)startFill(its)})
   .catch(function(e){p.textContent="사진을 읽지 못했어요 ("+e.message+")"})}
+var fillQ=[],fillI=0;
+function setTy(v){var o=v==="out";$("ty").value=o?"out":"in";$("tysw").classList.toggle("o",o);$("tysw").setAttribute("aria-checked",o)}
+function startFill(its){fillQ=its;fillI=0;showFill();$("addcard").scrollIntoView({behavior:"smooth",block:"start"})}
+function stopFill(){fillQ=[];fillI=0;$("fillbar").style.display="none";["d","c","a"].forEach(function(k){$(k).classList.remove("miss")});$("tysw").classList.remove("miss")}
+function showFill(){if(fillI>=fillQ.length){var n=fillQ.length;stopFill();$("pst").textContent="사진에서 읽은 "+n+"건을 모두 확인했어요";return}
+  var f=fillQ[fillI],miss=[];
+  if(f.d){$("d").value=f.d;$("d").classList.remove("miss")}else{$("d").value="";$("d").classList.add("miss");miss.push("날짜")}
+  if(f.ty==="in"||f.ty==="out"){setTy(f.ty);$("tysw").classList.remove("miss")}else{$("tysw").classList.add("miss");miss.push("수입/지출")}
+  $("c").value=f.c||"";$("c").classList.toggle("miss",!f.c);if(!f.c)miss.push("내용");
+  $("a").value=f.a>0?f.a:"";$("a").classList.toggle("miss",!(f.a>0));if(!(f.a>0))miss.push("금액");
+  $("tg").value="";
+  var b=$("fillbar");b.style.display="";
+  b.innerHTML='<b>📷 사진에서 읽은 내역 '+(fillI+1)+' / '+fillQ.length+'</b><div>아래 칸을 확인하고 고친 뒤 <b>추가</b>를 누르세요. 경상비/특별재정과 태그는 직접 골라 주세요.'+(miss.length?'<br><span class="out">읽지 못한 칸: '+miss.join(", ")+'</span>':'')+'</div><div class="row"><button type="button" class="btn g" data-fskip="1">건너뛰기</button><button type="button" class="btn g" data-fstop="1">그만하기</button></div>'}
+["d","c","a"].forEach(function(k){$(k).addEventListener("input",function(){this.classList.remove("miss")})});
+document.addEventListener("click",function(e){var t=e.target;if(!t.dataset)return;if(t.dataset.fskip){fillI++;showFill()}else if(t.dataset.fstop){stopFill();$("pst").textContent=""}else if(t.id==="tysw")t.classList.remove("miss")});
 $("pimg").onchange=function(){if(this.files.length)imgRead(Array.from(this.files));this.value=""};
 $("paste").addEventListener("paste",function(e){var it=(e.clipboardData&&e.clipboardData.items)||[];for(var k=0;k<it.length;k++)if(it[k].type.indexOf("image")===0){var b=it[k].getAsFile();if(b){e.preventDefault();imgRead(b)}return}});
 $("bphoto").onclick=function(){$("pimg").click()};
