@@ -142,6 +142,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--pk)}
 .expsw{display:grid;grid-template-columns:1fr 1fr;flex:1 1 100%;height:40px;padding:3px;gap:3px;border:2px solid var(--line);border-radius:99px;background:var(--bg)}
 .expsw button{border:0;border-radius:99px;background:none;color:var(--tx);font:400 15px "Jua","Gowun Dodum",sans-serif;cursor:pointer}
 .expsw button:active,.expsw button:focus-visible{background:#7c4dcc;color:#fff;outline:none}
+#chips .chip.addtag{border-style:dashed;border-color:#7c4dcc;color:#7c4dcc;background:transparent}
 #tagfold{display:flex;align-items:center;gap:6px;border:0;background:none;padding:6px 0;color:var(--tx);font:inherit;cursor:pointer}
 #tagfold span,#tagfold b{pointer-events:none}
 #tagfold .fold{font-size:14px;color:var(--sub);transition:transform .18s}
@@ -231,7 +232,7 @@ function render(){
   $("t_ops").className=all||cur==="ops"?"on":"";$("t_sp").className=all||cur==="sp"?"on":"";
   var t=all?mergedT():T();var yh="";[S.ops,S.sp].forEach(function(x){x.items.forEach(function(i){var y=yrOf(i);if(y>ymax)ymax=y})});var vis=[];for(var y=2026;y<=ymax;y++)if(YH.indexOf(y)<0)vis.push(y);if(!vis.length){YH=[];vis=[yr]}if(vis.indexOf(yr)<0)yr=vis[vis.length-1];vis.forEach(function(y){yh+='<button class="'+(y===yr?"on":"")+'" data-y="'+y+'">'+y+'</button>'});$("yrs").innerHTML=yh+'<button data-y="set"'+(ysOpen?' class="on"':'')+'>＋ 설정</button>';renderYset();$("allb").setAttribute("aria-checked",all);var as=$("atsw");as.classList.toggle("o",addTab==="sp");as.setAttribute("aria-checked",addTab==="sp");
   var cf=openFor(t,yr),items=t.items.concat(cf?[{id:-1,d:yr+"-01-01",ty:cf>0?"in":"out",c:"전년도 이월금"+(cf<0?" (부족분)":""),a:Math.abs(cf),tag:"",auto:1}]:[]).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.id-b.id}).filter(function(i){return yrOf(i)===yr});
-  var yt={},un=0;items.forEach(function(i){if(i.tag)yt[i.tag]=1;else if(!i.auto)un++});FT=FT.filter(function(n){return yt[n]||(n==="미지정"&&un)});ft=FT.join(",");var ftL=FT.map(tagLabel).join("·");
+  var yt={},un=0;items.forEach(function(i){if(i.tag)yt[i.tag]=1;else if(!i.auto)un++});(all?["ops","sp"]:[cur]).forEach(function(k){XT[k].forEach(function(n){yt[n]=1})});FT=FT.filter(function(n){return yt[n]||(n==="미지정"&&un)});ft=FT.join(",");var ftL=FT.map(tagLabel).join("·");
   function hit(i){return !FT.length||FT.indexOf(i.tag)>=0||(FT.indexOf("미지정")>=0&&!i.tag&&!i.auto)}
   var bal=0;
   items.forEach(function(i){bal+=i.ty==="in"?i.a:-i.a;i.bal=bal});
@@ -241,10 +242,10 @@ function render(){
   $("s_in").textContent=won(si);$("s_out").textContent=won(so);
   if(ft||fm){$("s_lbl").firstChild.textContent="순수익";$("s_bal").textContent=won(si-so);$("s_bal").className=si-so<0?"out":"in"}
   else{$("s_lbl").firstChild.textContent="잔액";$("s_bal").textContent=won(bal);$("s_bal").className=bal<0?"out":""}
-  var tags={};t.items.forEach(function(i){if(i.tag)tags[i.tag]=1});
+  var tags={};t.items.forEach(function(i){if(i.tag)tags[i.tag]=1});(all?["ops","sp"]:[cur]).forEach(function(k){XT[k].forEach(function(n){tags[n]=1})});
   var names=Object.keys(tags).sort();
   var nm={};names.forEach(function(n){var r=n.replace(/^\d{4}/,"");if(r)nm[r]=1});$("tl").innerHTML=Object.keys(nm).map(function(n){return'<option value="'+esc(n)+'">'}).join("");
-  $("chips").innerHTML='<button class="chip'+(ft?"":" on")+'" data-t="">전체</button>'+(un||yt["미지정"]?'<button class="chip'+(FT.indexOf("미지정")>=0?" on":"")+'" data-t="미지정">미지정</button>':"")+Object.keys(yt).filter(function(n){return n!=="미지정"}).sort().map(function(n){return'<button class="chip'+(FT.indexOf(n)>=0?" on":"")+(/^\d{4}./.test(n)?" two":"")+'" data-t="'+esc(n)+'">'+chipLabel(n)+'</button>'}).join("");
+  $("chips").innerHTML='<button class="chip'+(ft?"":" on")+'" data-t="">전체</button>'+(un||yt["미지정"]?'<button class="chip'+(FT.indexOf("미지정")>=0?" on":"")+'" data-t="미지정">미지정</button>':"")+Object.keys(yt).filter(function(n){return n!=="미지정"}).sort().map(function(n){return'<button class="chip'+(FT.indexOf(n)>=0?" on":"")+(/^\d{4}./.test(n)?" two":"")+'" data-t="'+esc(n)+'">'+chipLabel(n)+'</button>'}).join("")+(tagEd?'<button type="button" class="chip addtag" data-tadd="1">＋ 추가</button>':'');
   renderTagEdit();$("mchips").innerHTML='<button class="chip'+(fm?"":" on")+'" data-m="0">전체월</button>'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(m){return'<button class="chip'+(FM.indexOf(m)>=0?" on":"")+'" data-m="'+m+'"'+(mc[m]||FM.indexOf(m)>=0?'':' style="opacity:.45"')+'>'+m+'월</button>'}).join("");
   $("fh").textContent=(ft||fm)?(multi?"중복체크 켬 · 여러 개를 눌러 함께 볼 수 있어요. ":"")+"보는 중: "+(fm?yr+"년 "+fmL+" ":"")+(ft?"‘"+ftL+"’ ":"")+"· 위 합계도 이 조건 기준":(multi?"중복체크 켬 · 태그나 달을 여러 개 눌러 함께 볼 수 있어요.":"");
   $("tb").innerHTML=shown.map(function(i){return"<tr><td>"+fd(i.d)+"</td><td>"+(i.ty==="in"?"수입":"지출")+'</td><td class="l">'+esc(i.c)+'</td><td><span class="tag" data-t="'+esc(i.tag||"")+'">'+esc(i.tag||"")+'</span></td><td class="r in">'+(i.ty==="in"?won(i.a):"")+'</td><td class="r out">'+(i.ty==="out"?won(-i.a):"")+'</td><td class="r">'+won(i.bal)+'</td><td><button class="x" data-del="'+i.id+'">×</button></td></tr>'}).join("")||'<tr><td colspan="8" class="hint">내역이 없습니다</td></tr>';
@@ -292,14 +293,22 @@ function tagTabs(){return all?["ops","sp"]:[cur]}
 function tagCount(n){var c=0;tagTabs().forEach(function(k){S[k].items.forEach(function(i){if(i.tag===n)c++})});return c}
 function renderTagEdit(){var b=$("tagedit");$("chips").classList.toggle("editing",tagEd);$("tagedb").setAttribute("aria-checked",tagEd);
   if(!tagEd){b.style.display="none";return}b.style.display="";
-  if(!tagSel||!tagCount(tagSel)){tagSel="";b.innerHTML='<p class="hint" style="margin:0">바꿀 태그를 누르세요. 그 태그가 달린 내역이 한 번에 바뀌어요.</p>';return}
+  if(tagSel==="__new__"){b.innerHTML='<b>＋ 새 태그 · '+(cur==="sp"&&!all?"특별재정":all?(cur==="sp"?"특별재정":"경상비"):"경상비")+'</b><div class="row"><input id="te_d" class="sm" style="flex:1 1 110px" inputmode="numeric" maxlength="4" placeholder="년월 2701"><input id="te_n" class="f1" style="flex:2 1 160px" placeholder="태그 이름"></div><p class="hint">행사 태그만 년월을 넣으세요. 만든 태그는 내역을 추가할 때 고를 수 있어요.</p><div class="row"><button type="button" class="btn" data-tmake="1">만들기</button><button type="button" class="btn g" data-tcancel="1">닫기</button></div>';return}
+  if(!tagSel||!(tagCount(tagSel)||isXT(tagSel))){tagSel="";b.innerHTML='<p class="hint" style="margin:0">바꿀 태그를 누르세요. 그 태그가 달린 내역이 한 번에 바뀌어요.</p>';return}
   var m=tagSel.match(/^(\d{2}(?:0[1-9]|1[0-2]))(.*)$/),td=m?m[1]:"",tn=m?m[2]:tagSel;
   b.innerHTML='<b>‘'+esc(tagLabel(tagSel))+'’ 태그 · '+tagCount(tagSel)+'건</b>'
    +'<div class="row"><input id="te_d" class="sm" style="flex:1 1 110px" inputmode="numeric" maxlength="4" placeholder="년월 2607" value="'+esc(td)+'"><input id="te_n" class="f1" style="flex:2 1 160px" list="tl" placeholder="태그 이름" value="'+esc(tn)+'"></div>'
    +'<p class="hint">년월은 행사 태그만 넣으세요. 이미 있는 태그 이름으로 바꾸면 그 태그와 합쳐져요.</p>'
    +'<div class="row">'+(tagDel?'<span class="out" style="align-self:center">이 태그를 '+tagCount(tagSel)+'건에서 뗄까요? 내역은 남고 미지정이 돼요.</span><button type="button" class="btn" style="background:var(--out);color:#fff" data-tdelok="1">떼기 확정</button><button type="button" class="btn g" data-tcancel="1">취소</button>'
    :'<button type="button" class="btn" data-tsave="1">모두 바꾸기</button><button type="button" class="btn g" data-tcancel="1">닫기</button><button type="button" class="btn g" style="margin-left:auto;color:var(--out)" data-tdel="1">태그 떼기</button>')+'</div>'}
-function retag(from,to){var n=0;tagTabs().forEach(function(k){S[k].items.forEach(function(i){if(i.tag===from){i.tag=to;putItem(k,i);n++}})});var x=FT.indexOf(from);if(x>=0){if(to)FT[x]=to;else FT.splice(x,1)}return n}
+function retag(from,to){tagTabs().forEach(function(k){var x=XT[k].indexOf(from);if(x>=0){if(to&&XT[k].indexOf(to)<0)XT[k][x]=to;else XT[k].splice(x,1)}});saveXT();var n=0;tagTabs().forEach(function(k){S[k].items.forEach(function(i){if(i.tag===from){i.tag=to;putItem(k,i);n++}})});var x=FT.indexOf(from);if(x>=0){if(to)FT[x]=to;else FT.splice(x,1)}return n}
+var XT={ops:[],sp:[]};try{var xt=JSON.parse(localStorage.getItem("finance-xtags")||"null");if(xt&&xt.ops&&xt.sp)XT=xt}catch(e){}
+function saveXT(){try{localStorage.setItem("finance-xtags",JSON.stringify(XT))}catch(e){}}
+function isXT(n){return tagTabs().some(function(k){return XT[k].indexOf(n)>=0})}
+document.addEventListener("click",function(e){var t=e.target;if(!t.dataset)return;
+  if(t.dataset.tadd){tagSel="__new__";tagDel=false;render();setTimeout(function(){var x=$("te_n");if(x)x.focus()},0)}
+  else if(t.dataset.tmake){var d=$("te_d").value.trim(),nm=$("te_n").value.trim();if(d&&!/^\d{2}(0[1-9]|1[0-2])$/.test(d)){$("te_d").focus();return}if(!nm){$("te_n").focus();return}var to=d+nm,k=cur;
+    if(!S[k].items.some(function(i){return i.tag===to})&&XT[k].indexOf(to)<0){XT[k].push(to);saveXT()}moved="태그를 만들었어요: "+tagLabel(to);tagSel="";render()}});
 $("tagedb").onclick=function(){tagEd=!tagEd;tagSel="";tagDel=false;render()};
 document.addEventListener("click",function(e){var t=e.target;if(!t.dataset)return;
   if(t.dataset.tcancel){if(tagDel)tagDel=false;else tagSel="";render()}
