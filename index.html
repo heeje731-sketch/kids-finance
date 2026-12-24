@@ -323,6 +323,13 @@ $("mergesw").onclick=function(){merged=!merged;try{localStorage.setItem("finance
 var tagOpen=true;try{tagOpen=localStorage.getItem("finance-tagopen")!=="0"}catch(e){}
 function applyTagFold(){$("tagbody").style.display=tagOpen?"":"none";$("tagctl").style.visibility=tagOpen?"":"hidden";$("tagfold").setAttribute("aria-expanded",tagOpen)}
 $("tagfold").onclick=function(){tagOpen=!tagOpen;if(!tagOpen&&tagEd){tagEd=false;tagSel="";render()}try{localStorage.setItem("finance-tagopen",tagOpen?"1":"0")}catch(e){}applyTagFold()};applyTagFold();
+(function(){var sx=0,sy=0,st=0,ok=false;
+  document.addEventListener("touchstart",function(e){if(e.touches.length!==1){ok=false;return}var t=e.target,tw=t.closest&&t.closest(".tw");ok=!(t.closest&&t.closest("input,textarea,select,.sw,.tgl,#fillbar"))&&!(tw&&tw.scrollWidth>tw.clientWidth+2);sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()},{passive:true});
+  document.addEventListener("touchend",function(e){if(!ok)return;ok=false;var c=e.changedTouches[0],dx=c.clientX-sx,dy=c.clientY-sy;
+    if(Date.now()-st>700||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6)return;
+    var to=dx<0?"sp":"ops";if(!all&&cur===to)return;all=false;cur=to;addTab=to;FT=[];ed=null;moved="";render();
+    var w=document.querySelector(".wrap");if(w&&w.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches)w.animate([{transform:"translateX("+(dx<0?"40px":"-40px")+")",opacity:.4},{transform:"none",opacity:1}],{duration:220,easing:"ease-out"})},{passive:true});
+})();
 $("atsw").onclick=function(){addTab=addTab==="sp"?"ops":"sp";render()};
 $("tysw").onclick=function(){var o=$("ty").value==="in";$("ty").value=o?"out":"in";this.classList.toggle("o",o);this.setAttribute("aria-checked",o)};
 $("add").onclick=function(){
